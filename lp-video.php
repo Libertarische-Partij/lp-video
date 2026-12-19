@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LP Video
  * Description:       Video's en shorts van het YouTube-kanaal van de Libertaire Partij: haalt ze automatisch op, deelt ze in als video of short en toont ze op de site. Neemt de video-functies van LP Core over (zelfde posttype, links en shortcodes).
- * Version:           1.3.0
+ * Version:           1.4.0
  * Update URI:        https://github.com/Libertarische-Partij/lp-video
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/github-updater.php'; // Updates via GitHub-releases.
 
-const LP_VIDEO_VERSION = '1.3.0';
+const LP_VIDEO_VERSION = '1.4.0';
 const LP_VIDEO_HOOK    = 'lp_video_run';
 const LP_VIDEO_TYPE    = 'lp_youtube_video';
 const LP_VIDEO_PER_RUN = 20; // Maximaal aantal nieuwe video's per ronde (elke video kost een afbeelding downloaden).
@@ -475,11 +475,83 @@ register_deactivation_hook( __FILE__, static fn() => wp_clear_scheduled_hook( LP
  * ====================================================================== */
 
 add_action(
-	'wp_enqueue_scripts',
+	'init',
 	static function (): void {
+		// Op init (niet pas bij de voorkant), zodat ook de blokeditor de opmaak kan laden.
 		wp_register_style( 'lp-video', LP_VIDEO_URL . 'lp-video.css', wp_style_is( 'lp-core', 'registered' ) ? array( 'lp-core' ) : array(), LP_VIDEO_VERSION );
 	},
-	20
+	15
+);
+
+/*
+ * Blokken voor de video-shortcodes (categorie "Libertaire Partij"), via de blokmodule van LP Core.
+ * Zonder LP Core werken de shortcodes gewoon; dan zijn er alleen geen blokken.
+ */
+add_action(
+	'init',
+	static function (): void {
+		if ( ! function_exists( 'lp_core_register_shortcode_blocks' ) ) {
+			return;
+		}
+		$aantal = static fn( int $default, int $max = 48 ): array => array( 'type' => 'number', 'label' => 'Aantal', 'default' => $default, 'min' => 1, 'max' => $max );
+		$pagina = array( 'type' => 'select', 'label' => 'Paginering', 'default' => '0', 'options' => array( '0' => 'Uit', '1' => 'Aan' ) );
+		lp_core_register_shortcode_blocks(
+			'lp',
+			array(
+				'videos'       => array(
+					'title'        => "LP Video's",
+					'icon'         => 'video-alt3',
+					'desc'         => "De nieuwste video's van het YouTube-kanaal, als kaarten.",
+					'shortcode'    => 'lp_youtube_videos',
+					'editor_style' => 'lp-video',
+					'fields'       => array( 'count' => $aantal( 3 ), 'paginate' => $pagina ),
+				),
+				'shorts'       => array(
+					'title'        => 'LP Shorts',
+					'icon'         => 'smartphone',
+					'desc'         => 'De nieuwste shorts van het YouTube-kanaal, staand naast elkaar.',
+					'shortcode'    => 'lp_youtube_shorts',
+					'editor_style' => 'lp-video',
+					'fields'       => array( 'count' => $aantal( 4 ), 'paginate' => $pagina ),
+				),
+				'video-speler' => array(
+					'title'        => 'LP Videospeler',
+					'icon'         => 'controls-play',
+					'desc'         => 'De YouTube-speler van de video of short.',
+					'context'      => 'Wordt gevuld op de pagina van een video of short.',
+					'shortcode'    => 'lp_youtube_embed',
+					'editor_style' => 'lp-video',
+					'fields'       => array(),
+				),
+				'video-datum'  => array(
+					'title'     => 'LP Videodatum',
+					'icon'      => 'calendar',
+					'desc'      => 'De datum waarop de video op YouTube verscheen.',
+					'context'   => 'Wordt gevuld op de pagina van een video of short.',
+					'shortcode' => 'lp_youtube_date',
+					'fields'    => array(),
+				),
+				'video-meer'   => array(
+					'title'        => 'LP Meer video\'s of shorts',
+					'icon'         => 'playlist-video',
+					'desc'         => "Onder een video: 3 andere video's, onder een short: 4 andere shorts, met een knop naar het overzicht.",
+					'context'      => 'Wordt gevuld op de pagina van een video of short.',
+					'shortcode'    => 'lp_video_meer',
+					'editor_style' => 'lp-video',
+					'fields'       => array(),
+				),
+				'video-home'   => array(
+					'title'        => 'LP Videoblok homepage',
+					'icon'         => 'format-video',
+					'desc'         => "Video's of shorts, zoals ingesteld bij Youtube videos → Instellingen → Homepage, met kop en knop.",
+					'shortcode'    => 'lp_video_home',
+					'editor_style' => 'lp-video',
+					'fields'       => array(),
+				),
+			)
+		);
+	},
+	25
 );
 
 function lp_video_enqueue(): void {
