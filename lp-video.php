@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LP Video
  * Description:       Video's en shorts van het YouTube-kanaal van de Libertaire Partij: haalt ze automatisch op, deelt ze in als video of short en toont ze op de site. Neemt de video-functies van LP Core over (zelfde posttype, links en shortcodes).
- * Version:           1.4.1
+ * Version:           1.5.0
  * Update URI:        https://github.com/Libertarische-Partij/lp-video
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/github-updater.php'; // Updates via GitHub-releases.
 
-const LP_VIDEO_VERSION = '1.4.1';
+const LP_VIDEO_VERSION = '1.5.0';
 const LP_VIDEO_HOOK    = 'lp_video_run';
 const LP_VIDEO_TYPE    = 'lp_youtube_video';
 const LP_VIDEO_PER_RUN = 20; // Maximaal aantal nieuwe video's per ronde (elke video kost een afbeelding downloaden).
@@ -579,12 +579,14 @@ function lp_video_card( WP_Post $post, bool $show_label = false ): string {
 		$after   = '' !== $excerpt ? '<p class="lp-card__text lp-card__excerpt">' . esc_html( $excerpt ) . '</p>' : '';
 	}
 	$html  = '<article class="lp-card lp-card--video lp-card--' . esc_attr( $soort ) . ( 'video' === $soort ? ' lp-card--boxed' : '' ) . '">';
-	$html .= '<a class="lp-card__image" href="' . esc_url( $url ) . '" tabindex="-1">' . $image . $badge . $label . '<span class="lp-play" aria-hidden="true"></span></a>';
+	// De afbeelding linkt naar hetzelfde als de titel: verborgen voor toetsenbord en schermlezer (WCAG 2.4.4).
+	$html .= '<a class="lp-card__image" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . $image . $badge . $label . '<span class="lp-play" aria-hidden="true"></span></a>';
 	$html .= '<div class="lp-card__body">';
 	if ( $ts ) {
-		$html .= '<div class="lp-card__meta">' . esc_html( wp_date( 'D j F Y', $ts ) ) . '</div>';
+		$html .= '<div class="lp-card__meta"><time datetime="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '">' . esc_html( wp_date( 'D j F Y', $ts ) ) . '</time></div>';
 	}
-	$html .= '<h3 class="lp-card__title"><a href="' . esc_url( $url ) . '">' . esc_html( get_the_title( $post ) ) . '</a></h3>' . $after . '</div></article>';
+	$sr    = '' !== $label ? '<span class="screen-reader-text"> (short)</span>' : '';
+	$html .= '<h3 class="lp-card__title"><a href="' . esc_url( $url ) . '">' . esc_html( get_the_title( $post ) ) . $sr . '</a></h3>' . $after . '</div></article>';
 	return $html;
 }
 
@@ -680,7 +682,7 @@ add_action(
 			static function (): string {
 				$pid = get_the_ID();
 				$ts  = $pid ? lp_video_timestamp( $pid ) : 0;
-				return $ts ? esc_html( wp_date( get_option( 'date_format' ), $ts ) ) : '';
+				return $ts ? '<time datetime="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '">' . esc_html( wp_date( get_option( 'date_format' ), $ts ) ) . '</time>' : '';
 			}
 		);
 	},

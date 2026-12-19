@@ -16,11 +16,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'LP_GitHub_Updater_2' ) ) {
+if ( ! class_exists( 'LP_GitHub_Updater_3' ) ) {
 
-	final class LP_GitHub_Updater_2 {
+	final class LP_GitHub_Updater_3 {
 
-		private const CACHE = 6 * HOUR_IN_SECONDS;
+		private const CACHE = 10 * MINUTE_IN_SECONDS;
 
 		public static function init(): void {
 			static $done = false;
@@ -40,11 +40,12 @@ if ( ! class_exists( 'LP_GitHub_Updater_2' ) ) {
 		}
 
 		/**
-		 * Nieuwste release: versie, link, zip en notities. Zes uur bewaard; "Opnieuw controleren"
+		 * Nieuwste release: versie, link, zip en notities. Tien minuten bewaard, zodat een nieuwe release
+		 * snel zichtbaar is (de vraag via de doorverwijzing is licht en telt niet mee voor de API-grens); "Opnieuw controleren"
 		 * op de pagina Updates haalt meteen opnieuw op.
 		 */
 		private static function release( string $repo ): ?array {
-			$key    = 'lp_ghu2_' . md5( $repo );
+			$key    = 'lp_ghu3_' . md5( $repo );
 			$forced = is_admin() && isset( $_GET['force-check'] ); // phpcs:ignore WordPress.Security.NonceVerification
 			$cached = $forced ? false : get_site_transient( $key );
 			if ( is_array( $cached ) ) {
@@ -81,7 +82,7 @@ if ( ! class_exists( 'LP_GitHub_Updater_2' ) ) {
 				);
 			}
 			// Bij een fout kort bewaren, zodat de site GitHub niet bij elke pagina opnieuw vraagt.
-			set_site_transient( $key, $out, $out['version'] ? self::CACHE : HOUR_IN_SECONDS );
+			set_site_transient( $key, $out, $out['version'] ? self::CACHE : 30 * MINUTE_IN_SECONDS );
 			return $out['version'] ? $out : null;
 		}
 
@@ -206,4 +207,4 @@ if ( ! class_exists( 'LP_GitHub_Updater_2' ) ) {
 	}
 }
 
-LP_GitHub_Updater_2::init();
+LP_GitHub_Updater_3::init();
