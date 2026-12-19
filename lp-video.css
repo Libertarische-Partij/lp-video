@@ -87,3 +87,20 @@
 	}
 	.lp-card--short .lp-card__title { font-size: 1rem !important; }
 }
+
+/* Voorvertoning: miniatuur met afspeelknop; de YouTube-speler laadt pas na een klik */
+.lp-embed--facade { overflow: hidden; }
+.lp-embed__play {
+	position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0;
+	border: 0; background: #000; cursor: pointer;
+}
+.lp-embed__play img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lp-embed__play .lp-play { width: 88px; height: 88px; margin: -44px 0 0 -44px; }
+.lp-embed__play .lp-play::before { margin: -15px 0 0 -9px; border-width: 15px 0 15px 26px; }
+.lp-embed__play:is(:hover, :focus-visible) .lp-play { background: var(--wp--preset--color--accent-1, #f6921a); transform: translate(-2px, -2px); }
+.lp-embed__play:focus-visible { outline: 3px solid #fff !important; outline-offset: -6px !important; }
+.lp-embed__fallback { position: absolute; inset: auto 0 0 0; padding: .75rem 1rem; background: rgba(0, 0, 0, .75); color: #fff; }
+/* Binnen een YouTube-blok neemt de voorvertoning de plaats van de iframe in */
+.wp-block-embed__wrapper > .lp-embed { box-shadow: none; }
+.wp-has-aspect-ratio .wp-block-embed__wrapper > .lp-embed { position: absolute; inset: 0; aspect-ratio: auto; }
+@media (prefers-reduced-motion: reduce) { .lp-embed__play .lp-play { transition: none; } }
