@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LP Video
  * Description:       Video's en shorts van het YouTube-kanaal van de Libertaire Partij: haalt ze automatisch op, deelt ze in als video of short en toont ze op de site. Neemt de video-functies van LP Core over (zelfde posttype, links en shortcodes).
- * Version:           1.4.0
+ * Version:           1.4.1
  * Update URI:        https://github.com/Libertarische-Partij/lp-video
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/github-updater.php'; // Updates via GitHub-releases.
 
-const LP_VIDEO_VERSION = '1.4.0';
+const LP_VIDEO_VERSION = '1.4.1';
 const LP_VIDEO_HOOK    = 'lp_video_run';
 const LP_VIDEO_TYPE    = 'lp_youtube_video';
 const LP_VIDEO_PER_RUN = 20; // Maximaal aantal nieuwe video's per ronde (elke video kost een afbeelding downloaden).
