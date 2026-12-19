@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       LP Video
  * Description:       Video's en shorts van het YouTube-kanaal van de Libertaire Partij: haalt ze automatisch op, deelt ze in als video of short en toont ze op de site. Neemt de video-functies van LP Core over (zelfde posttype, links en shortcodes).
- * Version:           1.5.0
+ * Version:           1.6.0
  * Update URI:        https://github.com/Libertarische-Partij/lp-video
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -14,8 +14,9 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/github-updater.php'; // Updates via GitHub-releases.
+require_once __DIR__ . '/includes/voorvertoning.php'; // YouTube-speler pas laden na een klik.
 
-const LP_VIDEO_VERSION = '1.5.0';
+const LP_VIDEO_VERSION = '1.6.0';
 const LP_VIDEO_HOOK    = 'lp_video_run';
 const LP_VIDEO_TYPE    = 'lp_youtube_video';
 const LP_VIDEO_PER_RUN = 20; // Maximaal aantal nieuwe video's per ronde (elke video kost een afbeelding downloaden).
@@ -668,13 +669,10 @@ add_action(
 				if ( '' === $vid ) {
 					return '';
 				}
-				lp_video_enqueue();
 				$short = 'short' === lp_video_soort( $pid );
-				// youtube-nocookie + Complianz blokkeert de iframe tot er toestemming is.
-				// Vaste breedte/hoogte als startmaat: zonder die attributen begint een iframe op 300×150
-				// en tekent de YouTube-speler zich soms op die kleine maat in de linkerbovenhoek.
-				$wh = $short ? ' width="720" height="1280"' : ' width="1280" height="720"';
-				return '<div class="lp-embed' . ( $short ? ' lp-embed--short' : '' ) . '"><iframe' . $wh . ' src="' . esc_url( 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $vid ) . '?playsinline=1&rel=0' ) . '" title="' . esc_attr( get_the_title( $pid ) ) . '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+				// Voorvertoning: de speler laadt pas na een klik (zie includes/voorvertoning.php).
+				$image = get_the_post_thumbnail( $pid, $short ? 'large' : 'full', array( 'alt' => '', 'loading' => 'eager' ) );
+				return lp_video_facade( $vid, get_the_title( $pid ), $short, (string) $image );
 			}
 		);
 		add_shortcode(
