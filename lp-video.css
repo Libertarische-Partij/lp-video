@@ -1,0 +1,89 @@
+/* Speler en afspeelknop (verhuisd uit LP Core 1.16.0) */
+.lp-embed { position: relative; aspect-ratio: 16 / 9; background: #000; box-shadow: var(--wp--preset--shadow--lp-hard, 8px 8px 0 #222); }
+.lp-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lp-play {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 64px;
+	height: 64px;
+	margin: -46px 0 0 -32px;
+	background: var(--wp--preset--color--accent-3, #03254c);
+	box-shadow: var(--wp--preset--shadow--lp-hard-small, 4px 4px 0 #222);
+	transition: background-color .15s ease, transform .15s ease;
+}
+.lp-play::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	margin: -11px 0 0 -7px;
+	border-style: solid;
+	border-width: 11px 0 11px 19px;
+	border-color: transparent transparent transparent #fff;
+}
+.lp-card--video:hover .lp-play, .lp-card--video:focus-within .lp-play { background: var(--wp--preset--color--accent-1, #f6921a); transform: translate(-2px, -2px); }
+
+/* LP Video: shorts (staand 9:16) naast gewone video's. Bouwt voort op de kaartstijl van LP Core. */
+
+.lp-grid--shorts {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 2.5rem 30px;
+	margin-block: 2.5rem;
+}
+@media (max-width: 1024px) {
+	.lp-grid--shorts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.lp-card--short .lp-card__image { position: relative; overflow: visible; box-shadow: var(--wp--preset--shadow--lp-hard-small, 4px 4px 0 #222); }
+.lp-card--short .lp-card__image img,
+.lp-card--boxed.lp-card--short .lp-card__image img {
+	height: auto;
+	aspect-ratio: 9 / 16;
+	object-fit: cover;
+	object-position: 50% 50%;
+}
+.lp-card--short .lp-card__body { padding-top: 14px; text-align: left; }
+.lp-card--short .lp-card__meta { margin-bottom: 4px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--wp--preset--color--accent-3, #03254c); }
+.lp-card--short .lp-card__title { padding: 0; font-size: .85rem !important; line-height: 1.25; }
+.lp-card--short .lp-play { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+
+.lp-video-label {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	z-index: 2;
+	padding: 3px 8px;
+	background: var(--wp--preset--color--accent-3, #03254c);
+	color: #fff;
+	font-size: .75rem;
+	font-weight: 800;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+}
+
+.lp-video-heading { margin-top: 3rem; }
+
+.lp-overzicht-shorts { margin-top: 4rem; }
+
+/* Shortsrij onder de video's */
+.lp-video-shorts { margin-top: 4rem; }
+
+/* Speler van een short: staand en gecentreerd */
+.lp-embed iframe { display: block; max-width: none; }
+.lp-embed.lp-embed--short {
+	aspect-ratio: 9 / 16;
+	/* Altijd helemaal op het scherm, onder de menubalk */
+	width: min(400px, 100%, calc((100svh - 140px) * 9 / 16));
+	margin-inline: auto;
+}
+
+/* Mobiel: shorts onder elkaar, zoals video's, niet breder dan een telefoonscherm-beeld */
+@media (max-width: 768px) {
+	.lp-grid--shorts {
+		grid-template-columns: minmax(0, 340px);
+		justify-content: center;
+		gap: 2.5rem 0;
+	}
+	.lp-card--short .lp-card__title { font-size: 1rem !important; }
+}
