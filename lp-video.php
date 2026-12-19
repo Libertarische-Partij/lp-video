@@ -583,7 +583,7 @@ function lp_video_card( WP_Post $post, bool $show_label = false ): string {
 	$html .= '<a class="lp-card__image" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . $image . $badge . $label . '<span class="lp-play" aria-hidden="true"></span></a>';
 	$html .= '<div class="lp-card__body">';
 	if ( $ts ) {
-		$html .= '<div class="lp-card__meta">' . esc_html( wp_date( 'D j F Y', $ts ) ) . '</div>';
+		$html .= '<div class="lp-card__meta"><time datetime="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '">' . esc_html( wp_date( 'D j F Y', $ts ) ) . '</time></div>';
 	}
 	$sr    = '' !== $label ? '<span class="screen-reader-text"> (short)</span>' : '';
 	$html .= '<h3 class="lp-card__title"><a href="' . esc_url( $url ) . '">' . esc_html( get_the_title( $post ) ) . $sr . '</a></h3>' . $after . '</div></article>';
@@ -682,7 +682,7 @@ add_action(
 			static function (): string {
 				$pid = get_the_ID();
 				$ts  = $pid ? lp_video_timestamp( $pid ) : 0;
-				return $ts ? esc_html( wp_date( get_option( 'date_format' ), $ts ) ) : '';
+				return $ts ? '<time datetime="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '">' . esc_html( wp_date( get_option( 'date_format' ), $ts ) ) . '</time>' : '';
 			}
 		);
 	},
